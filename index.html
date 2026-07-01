@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InBody 紀錄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2A28;
+    --ink-soft:#3A4A46;
+    --paper:#F3ECDF;
+    --paper-2:#FFFDF8;
+    --line:rgba(30,42,40,0.14);
+    --muscle:#C1622D;
+    --muscle-soft:#EAD3C2;
+    --fat:#4F7291;
+    --fat-soft:#D6E1E8;
+    --good:#5C7A4A;
+    --warn:#B23A3A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color:var(--ink);
+    font-family:'Noto Sans TC', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-family:'IBM Plex Mono', monospace;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 80px;}
+  header.masthead{
+    background:var(--ink);
+    color:var(--paper-2);
+    padding:32px 20px 26px;
+    margin-bottom:28px;
+  }
+  header.masthead .inner{max-width:960px;margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:#C7D6D0;
+    margin:0 0 6px;
+  }
+  h1{font-size:28px;font-weight:900;margin:0;letter-spacing:0.01em;}
+  .sub-line{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-top:14px;flex-wrap:wrap;gap:8px;
+  }
+  .sub-line span{font-size:13px;color:#C7D6D0;}
+  select#dateSelect{
+    font-family:'IBM Plex Mono', monospace;
+    background:var(--paper-2);
+    border:1px solid var(--ink-soft);
+    color:var(--ink);
+    padding:6px 10px;
+    border-radius:2px;
+    font-size:13px;
+  }
+  section{margin-bottom:40px;}
+  .section-title{
+    display:flex;align-items:baseline;gap:10px;margin-bottom:14px;
+  }
+  .section-title .idx{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;color:var(--ink-soft);
+    border:1px solid var(--ink-soft);
+    padding:2px 7px;
+  }
+  .section-title h2{font-size:17px;margin:0;font-weight:700;}
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .stat-card{
+    background:var(--paper-2);
+    padding:16px 14px;
+  }
+  .stat-label{font-size:12px;color:var(--ink-soft);margin:0 0 8px;}
+  .stat-value{font-family:'IBM Plex Mono', monospace;font-size:24px;font-weight:600;margin:0;}
+  .stat-value .unit{font-size:13px;font-weight:400;color:var(--ink-soft);margin-left:2px;}
+  .stat-delta{font-family:'IBM Plex Mono', monospace;font-size:12px;margin-top:6px;}
+  .delta-up{color:var(--warn);}
+  .delta-down{color:var(--good);}
+  .delta-flat{color:var(--ink-soft);}
+  .chart-panel{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    padding:16px 18px 10px;
+  }
+  .trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+  .chart-title{font-size:13px;color:var(--ink-soft);margin:0 0 8px;font-family:'IBM Plex Mono', monospace;}
+  .legend-row{display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap;}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);}
+  .swatch{width:10px;height:10px;display:inline-block;}
+  .toggle-row{display:flex;gap:8px;margin-bottom:14px;}
+  .toggle-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:6px 14px;
+    background:var(--paper-2);
+    border:1px solid var(--ink-soft);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .toggle-btn.active{background:var(--ink);color:var(--paper-2);}
+  .mirror-wrap{background:var(--paper-2);border:1px solid var(--line);padding:20px 18px;}
+  .mirror-row{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:0;margin-bottom:10px;}
+  .mirror-row .part-label{
+    text-align:center;font-size:12px;color:var(--ink-soft);font-family:'IBM Plex Mono', monospace;
+  }
+  .bar-track{height:20px;position:relative;background:transparent;}
+  .bar-left{display:flex;justify-content:flex-end;}
+  .bar-fill{height:20px;}
+  .bar-value{
+    font-family:'IBM Plex Mono', monospace;font-size:12px;
+    position:absolute;top:0;line-height:20px;
+  }
+  .trunk-row{display:flex;justify-content:center;margin:16px 0;}
+  .trunk-bar{height:26px;min-width:60px;display:flex;align-items:center;justify-content:center;color:var(--paper-2);font-family:'IBM Plex Mono', monospace;font-size:12px;}
+  footer{
+    font-size:12px;color:var(--ink-soft);
+    border-top:1px solid var(--line);
+    padding-top:16px;line-height:1.8;
+  }
+  footer code{
+    font-family:'IBM Plex Mono', monospace;
+    background:var(--paper-2);
+    padding:1px 5px;border:1px solid var(--line);
+  }
+  @media (max-width:600px){
+    h1{font-size:22px;}
+    .mirror-row{grid-template-columns:1fr 60px 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="inner">
+    <p class="eyebrow">Body composition ledger</p>
+    <h1>InBody 紀錄</h1>
+    <div class="sub-line">
+      <span id="profileLine">載入中…</span>
+      <select id="dateSelect"></select>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <div class="section-title"><span class="idx">01</span><h2>本次摘要</h2></div>
+    <div class="stat-grid" id="statGrid"></div>
+  </section>
+
+  <section>
+    <div class="section-title"><span class="idx">02</span><h2>整體趨勢</h2></div>
+    <div class="trend-grid">
+      <div class="chart-panel">
+        <p class="chart-title">體重 WEIGHT (kg)</p>
+        <div style="position:relative;height:180px;">
+          <canvas id="chartWeight" role="img" aria-label="體重隨時間變化的折線圖"></canvas>
+        </div>
+      </div>
+      <div class="chart-panel">
+        <p class="chart-title">體脂肪率 PBF (%)</p>
+        <div style="position:relative;height:180px;">
+          <canvas id="chartPBF" role="img" aria-label="體脂肪率隨時間變化的折線圖"></canvas>
+        </div>
+      </div>
+      <div class="chart-panel">
+        <p class="chart-title">骨骼肌量 SMM (kg)</p>
+        <div style="position:relative;height:180px;">
+          <canvas id="chartSMM" role="img" aria-label="骨骼肌量隨時間變化的折線圖"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title"><span class="idx">03</span><h2>部位別比較（本次）</h2></div>
+    <div class="toggle-row">
+      <button class="toggle-btn active" data-mode="lean">肌肉量 Lean</button>
+      <button class="toggle-btn" data-mode="fat">體脂肪量 Fat</button>
+    </div>
+    <div class="mirror-wrap" id="mirrorChart"></div>
+  </section>
+
+  <section>
+    <div class="section-title"><span class="idx">04</span><h2>部位別歷史趨勢</h2></div>
+    <div class="toggle-row">
+      <button class="toggle-btn active" data-mode2="lean">肌肉量 Lean</button>
+      <button class="toggle-btn" data-mode2="fat">體脂肪量 Fat</button>
+    </div>
+    <div class="chart-panel">
+      <div class="legend-row" id="segLegend"></div>
+      <div style="position:relative;height:280px;">
+        <canvas id="chartSegHistory" role="img" aria-label="五個部位肌肉量或體脂肪量隨時間變化的多線圖"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    每次新的 InBody 報告，把數字整理成一筆物件加進 <code>data.json</code> 的 <code>records</code> 陣列即可，網頁會自動重新畫圖，不用改 HTML。日期需按時間排序（舊到新）。
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const INK = '#1E2A28';
+const INK_SOFT = '#3A4A46';
+const MUSCLE = '#C1622D';
+const FAT = '#4F7291';
+const GRID = 'rgba(30,42,40,0.12)';
+
+const PART_LABELS = {
+  leftArm: '左手臂', rightArm: '右手臂', trunk: '軀幹', leftLeg: '左腿', rightLeg: '右腿'
+};
+const PART_ORDER = ['leftArm','trunk','rightArm'];
+
+let DATA = null;
+let currentIndex = 0;
+let mirrorMode = 'lean';
+let segMode = 'lean';
+
+fetch('data.json').then(r => r.json()).then(json => {
+  DATA = json;
+  const sel = document.getElementById('dateSelect');
+  json.records.forEach((rec, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = rec.date;
+    sel.appendChild(opt);
+  });
+  currentIndex = json.records.length - 1;
+  sel.value = currentIndex;
+  document.getElementById('profileLine').textContent =
+    `${json.profile.name} · 身高 ${json.profile.height}cm · 共 ${json.records.length} 筆紀錄`;
+
+  sel.addEventListener('change', () => {
+    currentIndex = parseInt(sel.value, 10);
+    renderSummary();
+    renderMirror();
+  });
+
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mirrorMode = btn.dataset.mode;
+      renderMirror();
+    });
+  });
+  document.querySelectorAll('[data-mode2]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mode2]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      segMode = btn.dataset.mode2;
+      renderSegHistory();
+    });
+  });
+
+  renderSummary();
+  renderTrends();
+  renderMirror();
+  renderSegHistory();
+});
+
+function fmtDelta(curr, prev, unit, invert){
+  if (prev === undefined) return '首筆紀錄';
+  const diff = +(curr - prev).toFixed(1);
+  if (Math.abs(diff) < 0.05) return `<span class="delta-flat">持平 · 上次 ${prev}${unit}</span>`;
+  const goingUp = diff > 0;
+  const isBad = invert ? goingUp : !goingUp;
+  const cls = diff === 0 ? 'delta-flat' : (isBad ? 'delta-up' : 'delta-down');
+  const sign = diff > 0 ? '+' : '';
+  return `<span class="${cls}">${sign}${diff}${unit} · 上次 ${prev}${unit}</span>`;
+}
+
+function renderSummary(){
+  const rec = DATA.records[currentIndex];
+  const prev = DATA.records[currentIndex - 1];
+  const grid = document.getElementById('statGrid');
+  const items = [
+    { label:'體重 WEIGHT', value: rec.weight, unit:'kg', prevVal: prev?.weight, invert:true },
+    { label:'骨骼肌量 SMM', value: rec.smm, unit:'kg', prevVal: prev?.smm, invert:false },
+    { label:'體脂肪率 PBF', value: rec.pbf, unit:'%', prevVal: prev?.pbf, invert:true },
+    { label:'InBody 評分', value: rec.inbodyScore, unit:'分', prevVal: prev?.inbodyScore, invert:false },
+    { label:'內臟脂肪等級', value: rec.visceralFat, unit:'', prevVal: prev?.visceralFat, invert:true },
+  ];
+  grid.innerHTML = items.map(it => `
+    <div class="stat-card">
+      <p class="stat-label">${it.label}</p>
+      <p class="stat-value">${it.value}<span class="unit">${it.unit}</span></p>
+      <p class="stat-delta">${fmtDelta(it.value, it.prevVal, it.unit, it.invert)}</p>
+    </div>
+  `).join('');
+}
+
+function baseLineOptions(){
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{
+      x:{ grid:{ display:false }, ticks:{ color:INK_SOFT, font:{ family:'IBM Plex Mono', size:10 } } },
+      y:{ grid:{ color:GRID }, ticks:{ color:INK_SOFT, font:{ family:'IBM Plex Mono', size:10 } } }
+    }
+  };
+}
+
+function renderTrends(){
+  const labels = DATA.records.map(r => r.date);
+  new Chart(document.getElementById('chartWeight'), {
+    type:'line',
+    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.weight), borderColor: MUSCLE, backgroundColor:'rgba(193,98,45,0.12)', fill:true, tension:0.25, pointRadius:3, pointBackgroundColor: MUSCLE }] },
+    options: baseLineOptions()
+  });
+  new Chart(document.getElementById('chartPBF'), {
+    type:'line',
+    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.pbf), borderColor: FAT, backgroundColor:'rgba(79,114,145,0.12)', fill:true, tension:0.25, pointRadius:3, pointBackgroundColor: FAT }] },
+    options: baseLineOptions()
+  });
+  new Chart(document.getElementById('chartSMM'), {
+    type:'line',
+    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.smm), borderColor: INK, backgroundColor:'rgba(30,42,40,0.10)', fill:true, tension:0.25, pointRadius:3, pointBackgroundColor: INK }] },
+    options: baseLineOptions()
+  });
+}
+
+function renderMirror(){
+  const rec = DATA.records[currentIndex];
+  const seg = mirrorMode === 'lean' ? rec.segments.lean : rec.segments.fat;
+  const color = mirrorMode === 'lean' ? MUSCLE : FAT;
+  const maxVal = Math.max(seg.leftArm, seg.rightArm, seg.leftLeg, seg.rightLeg, seg.trunk / 3) * 1.15;
+  const scale = (v) => Math.max(4, (v / maxVal) * 100);
+
+  const armRow = `
+    <div class="mirror-row">
+      <div class="bar-track bar-left"><span class="bar-value" style="right:${scale(seg.leftArm)}%">${seg.leftArm}kg</span><div class="bar-fill" style="width:${scale(seg.leftArm)}%;background:${color};"></div></div>
+      <div class="part-label">左手臂</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${scale(seg.rightArm)}%;background:${color};"></div><span class="bar-value" style="left:${scale(seg.rightArm)}%">${seg.rightArm}kg</span></div>
+    </div>`;
+  const legRow = `
+    <div class="mirror-row">
+      <div class="bar-track bar-left"><span class="bar-value" style="right:${scale(seg.leftLeg)}%">${seg.leftLeg}kg</span><div class="bar-fill" style="width:${scale(seg.leftLeg)}%;background:${color};"></div></div>
+      <div class="part-label">左腿</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${scale(seg.rightLeg)}%;background:${color};"></div><span class="bar-value" style="left:${scale(seg.rightLeg)}%">${seg.rightLeg}kg</span></div>
+    </div>`;
+  const trunkWidth = Math.max(60, Math.min(280, (seg.trunk / (maxVal*3)) * 280));
+  const trunkRow = `
+    <div class="trunk-row">
+      <div class="trunk-bar" style="width:${trunkWidth}px;background:${color};">軀幹 ${seg.trunk}kg</div>
+    </div>`;
+
+  document.getElementById('mirrorChart').innerHTML = armRow + trunkRow + legRow +
+    `<div style="text-align:center;font-size:11px;color:${INK_SOFT};margin-top:6px;font-family:'IBM Plex Mono',monospace;">${DATA.records[currentIndex].date}　左 / 右對稱比較</div>`;
+}
+
+let segHistoryChart = null;
+function renderSegHistory(){
+  const labels = DATA.records.map(r => r.date);
+  const parts = ['leftArm','rightArm','trunk','leftLeg','rightLeg'];
+  const palette = ['#C1622D','#D98A5A','#1E2A28','#4F7291','#7FA0B8'];
+  const datasets = parts.map((p, i) => ({
+    label: PART_LABELS[p],
+    data: DATA.records.map(r => (segMode === 'lean' ? r.segments.lean[p] : r.segments.fat[p])),
+    borderColor: palette[i],
+    backgroundColor: palette[i],
+    tension:0.25,
+    pointRadius:3,
+    borderWidth:2
+  }));
+
+  document.getElementById('segLegend').innerHTML = parts.map((p,i) => `
+    <span class="legend-item"><span class="swatch" style="background:${palette[i]}"></span>${PART_LABELS[p]}</span>
+  `).join('');
+
+  if (segHistoryChart) segHistoryChart.destroy();
+  segHistoryChart = new Chart(document.getElementById('chartSegHistory'), {
+    type:'line',
+    data:{ labels, datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{ display:false }, ticks:{ color:INK_SOFT, font:{ family:'IBM Plex Mono', size:10 } } },
+        y:{ grid:{ color:GRID }, ticks:{ color:INK_SOFT, font:{ family:'IBM Plex Mono', size:10 } } }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

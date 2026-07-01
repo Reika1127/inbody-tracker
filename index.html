@@ -6,252 +6,247 @@
 <title>InBody 紀錄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#1E2A28;
-    --ink-soft:#3A4A46;
-    --paper:#F3ECDF;
-    --paper-2:#FFFDF8;
-    --line:rgba(30,42,40,0.14);
-    --muscle:#C1622D;
-    --muscle-soft:#EAD3C2;
-    --fat:#4F7291;
-    --fat-soft:#D6E1E8;
-    --good:#5C7A4A;
-    --warn:#B23A3A;
+    --bg:#FBF7F1;
+    --card:#FFFFFF;
+    --ink:#221F1B;
+    --ink-soft:#8A8478;
+    --line:rgba(34,31,27,0.08);
+    --weight:#FF8A3D; --weight-soft:#FFEEDD;
+    --muscle:#2FAE64; --muscle-soft:#E1F5E9;
+    --fat:#3E8EF7; --fat-soft:#E6F0FE;
+    --score:#8B5CF6; --score-soft:#F1EAFE;
+    --visceral:#F5455C; --visceral-soft:#FDE7EA;
+    --shadow:0 2px 10px rgba(34,31,27,0.07);
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
-  body{
-    background:var(--paper);
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 28px 28px;
-    color:var(--ink);
-    font-family:'Noto Sans TC', sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  .num{font-family:'IBM Plex Mono', monospace;}
-  .wrap{max-width:960px;margin:0 auto;padding:0 20px 80px;}
-  header.masthead{
-    background:var(--ink);
-    color:var(--paper-2);
-    padding:32px 20px 26px;
-    margin-bottom:28px;
-  }
-  header.masthead .inner{max-width:960px;margin:0 auto;}
-  .eyebrow{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    letter-spacing:0.14em;
-    text-transform:uppercase;
-    color:#C7D6D0;
-    margin:0 0 6px;
-  }
-  h1{font-size:28px;font-weight:900;margin:0;letter-spacing:0.01em;}
-  .sub-line{
-    display:flex;justify-content:space-between;align-items:baseline;
-    margin-top:14px;flex-wrap:wrap;gap:8px;
-  }
-  .sub-line span{font-size:13px;color:#C7D6D0;}
+  body{background:var(--bg);color:var(--ink);font-family:'Noto Sans TC',sans-serif;-webkit-font-smoothing:antialiased;}
+  .num{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:32px;}
+  .title-block h1{font-size:26px;font-weight:900;margin:0 0 4px;}
+  .title-block .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--weight);margin-right:8px;}
+  .title-block p{margin:0;font-size:13px;color:var(--ink-soft);}
+  .topbar-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
   select#dateSelect{
-    font-family:'IBM Plex Mono', monospace;
-    background:var(--paper-2);
-    border:1px solid var(--ink-soft);
-    color:var(--ink);
-    padding:6px 10px;
-    border-radius:2px;
-    font-size:13px;
+    font-family:'Noto Sans TC',sans-serif;font-size:13px;padding:9px 14px;border-radius:999px;
+    border:none;background:var(--card);box-shadow:var(--shadow);color:var(--ink);
   }
-  section{margin-bottom:40px;}
-  .section-title{
-    display:flex;align-items:baseline;gap:10px;margin-bottom:14px;
+  .pill-link{
+    font-size:13px;font-weight:700;text-decoration:none;padding:9px 18px;border-radius:999px;
+    background:var(--ink);color:#fff;
   }
-  .section-title .idx{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;color:var(--ink-soft);
-    border:1px solid var(--ink-soft);
-    padding:2px 7px;
-  }
-  .section-title h2{font-size:17px;margin:0;font-weight:700;}
-  .stat-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
-    gap:1px;
-    background:var(--line);
-    border:1px solid var(--line);
-  }
-  .stat-card{
-    background:var(--paper-2);
-    padding:16px 14px;
-  }
-  .stat-label{font-size:12px;color:var(--ink-soft);margin:0 0 8px;}
-  .stat-value{font-family:'IBM Plex Mono', monospace;font-size:24px;font-weight:600;margin:0;}
-  .stat-value .unit{font-size:13px;font-weight:400;color:var(--ink-soft);margin-left:2px;}
-  .stat-delta{font-family:'IBM Plex Mono', monospace;font-size:12px;margin-top:6px;}
-  .delta-up{color:var(--warn);}
-  .delta-down{color:var(--good);}
-  .delta-flat{color:var(--ink-soft);}
-  .chart-panel{
-    background:var(--paper-2);
-    border:1px solid var(--line);
-    padding:16px 18px 10px;
-  }
+  section{margin-bottom:36px;}
+  .section-title{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .section-title h2{font-size:16px;margin:0;font-weight:700;}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;}
+  .stat-card{border-radius:20px;padding:18px 18px 16px;box-shadow:var(--shadow);}
+  .stat-label{font-size:12px;font-weight:700;margin:0 0 10px;opacity:0.85;}
+  .stat-value{font-size:26px;font-weight:900;margin:0;line-height:1;}
+  .stat-value .unit{font-size:13px;font-weight:500;margin-left:3px;opacity:0.75;}
+  .stat-delta{font-size:12px;margin-top:8px;font-weight:600;}
+  .delta-up{color:#B23636;}
+  .delta-down{color:#1F7A46;}
+  .delta-flat{opacity:0.65;}
+  .card-weight{background:var(--weight-soft);color:#8A3D0E;}
+  .card-muscle{background:var(--muscle-soft);color:#175C34;}
+  .card-fat{background:var(--fat-soft);color:#1D4E96;}
+  .card-score{background:var(--score-soft);color:#4B2E9E;}
+  .card-visceral{background:var(--visceral-soft);color:#9B2331;}
+  .chart-panel{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:18px 18px 10px;}
   .trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
-  .chart-title{font-size:13px;color:var(--ink-soft);margin:0 0 8px;font-family:'IBM Plex Mono', monospace;}
-  .legend-row{display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap;}
-  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);}
-  .swatch{width:10px;height:10px;display:inline-block;}
+  .chart-title{font-size:13px;font-weight:700;margin:0 0 10px;color:var(--ink-soft);}
+  .legend-row{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap;}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .swatch{width:10px;height:10px;border-radius:3px;display:inline-block;}
   .toggle-row{display:flex;gap:8px;margin-bottom:14px;}
   .toggle-btn{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    padding:6px 14px;
-    background:var(--paper-2);
-    border:1px solid var(--ink-soft);
-    color:var(--ink);
-    cursor:pointer;
+    font-family:'Noto Sans TC',sans-serif;font-weight:700;font-size:13px;padding:8px 18px;
+    background:var(--card);border:none;border-radius:999px;color:var(--ink-soft);cursor:pointer;box-shadow:var(--shadow);
   }
-  .toggle-btn.active{background:var(--ink);color:var(--paper-2);}
-  .mirror-wrap{background:var(--paper-2);border:1px solid var(--line);padding:20px 18px;}
-  .mirror-row{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:0;margin-bottom:10px;}
-  .mirror-row .part-label{
-    text-align:center;font-size:12px;color:var(--ink-soft);font-family:'IBM Plex Mono', monospace;
-  }
-  .bar-track{height:20px;position:relative;background:transparent;}
+  .toggle-btn.active{background:var(--ink);color:#fff;}
+  .mirror-wrap{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:24px 20px;}
+  .mirror-row{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:0;margin-bottom:12px;}
+  .mirror-row .part-label{text-align:center;font-size:12px;color:var(--ink-soft);font-weight:700;}
+  .bar-track{height:22px;position:relative;}
   .bar-left{display:flex;justify-content:flex-end;}
-  .bar-fill{height:20px;}
-  .bar-value{
-    font-family:'IBM Plex Mono', monospace;font-size:12px;
-    position:absolute;top:0;line-height:20px;
+  .bar-fill{height:22px;border-radius:999px;}
+  .bar-value{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;position:absolute;top:0;line-height:22px;}
+  .trunk-row{display:flex;justify-content:center;margin:18px 0;}
+  .trunk-bar{height:28px;min-width:70px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:0 14px;}
+  footer{font-size:12px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:18px;line-height:1.8;}
+  footer code{font-family:'IBM Plex Mono',monospace;background:var(--card);padding:2px 6px;border-radius:6px;}
+  .login-screen{max-width:360px;margin:80px auto;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:28px;text-align:center;}
+  .login-screen h2{font-size:18px;margin:0 0 6px;}
+  .login-screen p{font-size:13px;color:var(--ink-soft);margin:0 0 18px;}
+  .login-screen input{
+    width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-size:14px;margin-bottom:12px;
+    font-family:'IBM Plex Mono',monospace;
   }
-  .trunk-row{display:flex;justify-content:center;margin:16px 0;}
-  .trunk-bar{height:26px;min-width:60px;display:flex;align-items:center;justify-content:center;color:var(--paper-2);font-family:'IBM Plex Mono', monospace;font-size:12px;}
-  footer{
-    font-size:12px;color:var(--ink-soft);
-    border-top:1px solid var(--line);
-    padding-top:16px;line-height:1.8;
+  .login-screen button{
+    width:100%;padding:12px;border-radius:999px;border:none;background:var(--ink);color:#fff;font-weight:700;font-size:14px;cursor:pointer;
   }
-  footer code{
-    font-family:'IBM Plex Mono', monospace;
-    background:var(--paper-2);
-    padding:1px 5px;border:1px solid var(--line);
-  }
+  .login-err{color:#B23636;font-size:12px;margin-top:10px;min-height:16px;}
+  #dashboard{display:none;}
   @media (max-width:600px){
-    h1{font-size:22px;}
+    .title-block h1{font-size:22px;}
     .mirror-row{grid-template-columns:1fr 60px 1fr;}
   }
 </style>
 </head>
 <body>
 
-<header class="masthead">
-  <div class="inner">
-    <p class="eyebrow">Body composition ledger</p>
-    <h1>InBody 紀錄</h1>
-    <div class="sub-line">
-      <span id="profileLine">載入中…</span>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <select id="dateSelect"></select>
-        <a href="add.html" style="color:#C7D6D0;font-size:13px;font-family:'IBM Plex Mono',monospace;text-decoration:none;border:1px solid #4A5A56;padding:6px 12px;">+ 新增紀錄</a>
-      </div>
-    </div>
-  </div>
-</header>
-
 <div class="wrap">
 
-  <section>
-    <div class="section-title"><span class="idx">01</span><h2>本次摘要</h2></div>
-    <div class="stat-grid" id="statGrid"></div>
-  </section>
+  <div class="login-screen" id="loginScreen">
+    <h2>InBody 紀錄</h2>
+    <p>輸入密碼查看資料</p>
+    <input type="password" id="pwInput" placeholder="密碼">
+    <button id="loginBtn" type="button">登入</button>
+    <p class="login-err" id="loginErr"></p>
+  </div>
 
-  <section>
-    <div class="section-title"><span class="idx">02</span><h2>整體趨勢</h2></div>
-    <div class="trend-grid">
-      <div class="chart-panel">
-        <p class="chart-title">體重 WEIGHT (kg)</p>
-        <div style="position:relative;height:180px;">
-          <canvas id="chartWeight" role="img" aria-label="體重隨時間變化的折線圖"></canvas>
+  <div id="dashboard">
+    <div class="topbar">
+      <div class="title-block">
+        <h1><span class="dot"></span>InBody 紀錄</h1>
+        <p id="profileLine">載入中…</p>
+      </div>
+      <div class="topbar-actions">
+        <select id="dateSelect"></select>
+        <a href="add.html" class="pill-link">+ 新增紀錄</a>
+      </div>
+    </div>
+
+    <section>
+      <div class="section-title"><h2>本次摘要</h2></div>
+      <div class="stat-grid" id="statGrid"></div>
+    </section>
+
+    <section>
+      <div class="section-title"><h2>整體趨勢</h2></div>
+      <div class="trend-grid">
+        <div class="chart-panel">
+          <p class="chart-title">體重 (kg)</p>
+          <div style="position:relative;height:180px;">
+            <canvas id="chartWeight" role="img" aria-label="體重隨時間變化的折線圖"></canvas>
+          </div>
+        </div>
+        <div class="chart-panel">
+          <p class="chart-title">體脂肪率 (%)</p>
+          <div style="position:relative;height:180px;">
+            <canvas id="chartPBF" role="img" aria-label="體脂肪率隨時間變化的折線圖"></canvas>
+          </div>
+        </div>
+        <div class="chart-panel">
+          <p class="chart-title">骨骼肌量 (kg)</p>
+          <div style="position:relative;height:180px;">
+            <canvas id="chartSMM" role="img" aria-label="骨骼肌量隨時間變化的折線圖"></canvas>
+          </div>
         </div>
       </div>
-      <div class="chart-panel">
-        <p class="chart-title">體脂肪率 PBF (%)</p>
-        <div style="position:relative;height:180px;">
-          <canvas id="chartPBF" role="img" aria-label="體脂肪率隨時間變化的折線圖"></canvas>
-        </div>
+    </section>
+
+    <section>
+      <div class="section-title"><h2>部位別比較（本次）</h2></div>
+      <div class="toggle-row">
+        <button class="toggle-btn active" data-mode="lean">肌肉量</button>
+        <button class="toggle-btn" data-mode="fat">體脂肪量</button>
+      </div>
+      <div class="mirror-wrap" id="mirrorChart"></div>
+    </section>
+
+    <section>
+      <div class="section-title"><h2>部位別歷史趨勢</h2></div>
+      <div class="toggle-row">
+        <button class="toggle-btn active" data-mode2="lean">肌肉量</button>
+        <button class="toggle-btn" data-mode2="fat">體脂肪量</button>
       </div>
       <div class="chart-panel">
-        <p class="chart-title">骨骼肌量 SMM (kg)</p>
-        <div style="position:relative;height:180px;">
-          <canvas id="chartSMM" role="img" aria-label="骨骼肌量隨時間變化的折線圖"></canvas>
+        <div class="legend-row" id="segLegend"></div>
+        <div style="position:relative;height:280px;">
+          <canvas id="chartSegHistory" role="img" aria-label="五個部位肌肉量或體脂肪量隨時間變化的多線圖"></canvas>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section>
-    <div class="section-title"><span class="idx">03</span><h2>部位別比較（本次）</h2></div>
-    <div class="toggle-row">
-      <button class="toggle-btn active" data-mode="lean">肌肉量 Lean</button>
-      <button class="toggle-btn" data-mode="fat">體脂肪量 Fat</button>
-    </div>
-    <div class="mirror-wrap" id="mirrorChart"></div>
-  </section>
-
-  <section>
-    <div class="section-title"><span class="idx">04</span><h2>部位別歷史趨勢</h2></div>
-    <div class="toggle-row">
-      <button class="toggle-btn active" data-mode2="lean">肌肉量 Lean</button>
-      <button class="toggle-btn" data-mode2="fat">體脂肪量 Fat</button>
-    </div>
-    <div class="chart-panel">
-      <div class="legend-row" id="segLegend"></div>
-      <div style="position:relative;height:280px;">
-        <canvas id="chartSegHistory" role="img" aria-label="五個部位肌肉量或體脂肪量隨時間變化的多線圖"></canvas>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    每次新的 InBody 報告，把數字整理成一筆物件加進 <code>data.json</code> 的 <code>records</code> 陣列即可，網頁會自動重新畫圖，不用改 HTML。日期需按時間排序（舊到新）。
-  </footer>
+    <footer>
+      資料存在 Cloudflare Worker + KV，不在這個 GitHub repo 裡。要新增紀錄請到 <a href="add.html">新增紀錄</a> 頁面。
+    </footer>
+  </div>
 
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
-const INK = '#1E2A28';
-const INK_SOFT = '#3A4A46';
-const MUSCLE = '#C1622D';
-const FAT = '#4F7291';
-const GRID = 'rgba(30,42,40,0.12)';
+const API_BASE = 'https://REPLACE-ME.workers.dev';
+
+const WEIGHT = '#FF8A3D';
+const MUSCLE = '#2FAE64';
+const FAT = '#3E8EF7';
+const INK_SOFT = '#8A8478';
+const GRID = 'rgba(138,132,120,0.18)';
+const PART_COLORS = ['#FF6B4A','#FFB100','#14B8A6','#3E8EF7','#8B5CF6'];
 
 const PART_LABELS = {
-  leftArm: '左手臂', rightArm: '右手臂', trunk: '軀幹', leftLeg: '左腿', rightLeg: '右腿'
+  leftArm:'左手臂', rightArm:'右手臂', trunk:'軀幹', leftLeg:'左腿', rightLeg:'右腿'
 };
-const PART_ORDER = ['leftArm','trunk','rightArm'];
 
 let DATA = null;
 let currentIndex = 0;
 let mirrorMode = 'lean';
 let segMode = 'lean';
+let PASSWORD = sessionStorage.getItem('inbody_pw') || localStorage.getItem('inbody_pw') || '';
 
-fetch('data.json').then(r => r.json()).then(json => {
-  DATA = json;
+async function loadData(){
+  const res = await fetch(`${API_BASE}/records`, { headers: { 'X-Auth-Password': PASSWORD } });
+  if (!res.ok) throw new Error(res.status === 401 ? '密碼錯誤' : `讀取失敗（${res.status}）`);
+  return res.json();
+}
+
+function showDashboard(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+}
+
+async function boot(){
+  if (!PASSWORD) return;
+  try {
+    DATA = await loadData();
+    sessionStorage.setItem('inbody_pw', PASSWORD);
+    showDashboard();
+    initDashboard();
+  } catch (e) {
+    document.getElementById('loginErr').textContent = e.message;
+  }
+}
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  PASSWORD = document.getElementById('pwInput').value;
+  document.getElementById('loginErr').textContent = '登入中…';
+  await boot();
+});
+document.getElementById('pwInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('loginBtn').click();
+});
+
+boot();
+
+function initDashboard(){
   const sel = document.getElementById('dateSelect');
-  json.records.forEach((rec, i) => {
+  DATA.records.forEach((rec, i) => {
     const opt = document.createElement('option');
     opt.value = i;
     opt.textContent = rec.date;
     sel.appendChild(opt);
   });
-  currentIndex = json.records.length - 1;
+  currentIndex = DATA.records.length - 1;
   sel.value = currentIndex;
   document.getElementById('profileLine').textContent =
-    `${json.profile.name} · 身高 ${json.profile.height}cm · 共 ${json.records.length} 筆紀錄`;
+    `${DATA.profile.name || ''}　共 ${DATA.records.length} 筆紀錄`;
 
   sel.addEventListener('change', () => {
     currentIndex = parseInt(sel.value, 10);
@@ -280,17 +275,17 @@ fetch('data.json').then(r => r.json()).then(json => {
   renderTrends();
   renderMirror();
   renderSegHistory();
-});
+}
 
 function fmtDelta(curr, prev, unit, invert){
   if (prev === undefined) return '首筆紀錄';
   const diff = +(curr - prev).toFixed(1);
-  if (Math.abs(diff) < 0.05) return `<span class="delta-flat">持平 · 上次 ${prev}${unit}</span>`;
+  if (Math.abs(diff) < 0.05) return `<span class="delta-flat">持平・上次 ${prev}${unit}</span>`;
   const goingUp = diff > 0;
   const isBad = invert ? goingUp : !goingUp;
-  const cls = diff === 0 ? 'delta-flat' : (isBad ? 'delta-up' : 'delta-down');
+  const cls = isBad ? 'delta-up' : 'delta-down';
   const sign = diff > 0 ? '+' : '';
-  return `<span class="${cls}">${sign}${diff}${unit} · 上次 ${prev}${unit}</span>`;
+  return `<span class="${cls}">${sign}${diff}${unit}・上次 ${prev}${unit}</span>`;
 }
 
 function renderSummary(){
@@ -298,14 +293,14 @@ function renderSummary(){
   const prev = DATA.records[currentIndex - 1];
   const grid = document.getElementById('statGrid');
   const items = [
-    { label:'體重 WEIGHT', value: rec.weight, unit:'kg', prevVal: prev?.weight, invert:true },
-    { label:'骨骼肌量 SMM', value: rec.smm, unit:'kg', prevVal: prev?.smm, invert:false },
-    { label:'體脂肪率 PBF', value: rec.pbf, unit:'%', prevVal: prev?.pbf, invert:true },
-    { label:'InBody 評分', value: rec.inbodyScore, unit:'分', prevVal: prev?.inbodyScore, invert:false },
-    { label:'內臟脂肪等級', value: rec.visceralFat, unit:'', prevVal: prev?.visceralFat, invert:true },
+    { label:'體重', value: rec.weight, unit:'kg', prevVal: prev?.weight, invert:true, cls:'card-weight' },
+    { label:'骨骼肌量', value: rec.smm, unit:'kg', prevVal: prev?.smm, invert:false, cls:'card-muscle' },
+    { label:'體脂肪率', value: rec.pbf, unit:'%', prevVal: prev?.pbf, invert:true, cls:'card-fat' },
+    { label:'InBody 評分', value: rec.inbodyScore, unit:'分', prevVal: prev?.inbodyScore, invert:false, cls:'card-score' },
+    { label:'內臟脂肪等級', value: rec.visceralFat, unit:'', prevVal: prev?.visceralFat, invert:true, cls:'card-visceral' },
   ];
   grid.innerHTML = items.map(it => `
-    <div class="stat-card">
+    <div class="stat-card ${it.cls}">
       <p class="stat-label">${it.label}</p>
       <p class="stat-value">${it.value}<span class="unit">${it.unit}</span></p>
       <p class="stat-delta">${fmtDelta(it.value, it.prevVal, it.unit, it.invert)}</p>
@@ -318,8 +313,8 @@ function baseLineOptions(){
     responsive:true, maintainAspectRatio:false,
     plugins:{ legend:{ display:false } },
     scales:{
-      x:{ grid:{ display:false }, ticks:{ color:INK_SOFT, font:{ family:'IBM Plex Mono', size:10 } } },
-      y:{ grid:{ color:GRID }, ticks:{ color:INK_SOFT, font:{ family:'IBM Plex Mono', size:10 } } }
+      x:{ grid:{ display:false }, ticks:{ color:INK_SOFT, font:{ size:10 } } },
+      y:{ grid:{ color:GRID }, ticks:{ color:INK_SOFT, font:{ size:10 } } }
     }
   };
 }
@@ -328,17 +323,17 @@ function renderTrends(){
   const labels = DATA.records.map(r => r.date);
   new Chart(document.getElementById('chartWeight'), {
     type:'line',
-    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.weight), borderColor: MUSCLE, backgroundColor:'rgba(193,98,45,0.12)', fill:true, tension:0.25, pointRadius:3, pointBackgroundColor: MUSCLE }] },
+    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.weight), borderColor: WEIGHT, backgroundColor:'rgba(255,138,61,0.12)', fill:true, tension:0.3, pointRadius:3, pointBackgroundColor: WEIGHT, borderWidth:2.5 }] },
     options: baseLineOptions()
   });
   new Chart(document.getElementById('chartPBF'), {
     type:'line',
-    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.pbf), borderColor: FAT, backgroundColor:'rgba(79,114,145,0.12)', fill:true, tension:0.25, pointRadius:3, pointBackgroundColor: FAT }] },
+    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.pbf), borderColor: FAT, backgroundColor:'rgba(62,142,247,0.12)', fill:true, tension:0.3, pointRadius:3, pointBackgroundColor: FAT, borderWidth:2.5 }] },
     options: baseLineOptions()
   });
   new Chart(document.getElementById('chartSMM'), {
     type:'line',
-    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.smm), borderColor: INK, backgroundColor:'rgba(30,42,40,0.10)', fill:true, tension:0.25, pointRadius:3, pointBackgroundColor: INK }] },
+    data:{ labels, datasets:[{ data: DATA.records.map(r=>r.smm), borderColor: MUSCLE, backgroundColor:'rgba(47,174,100,0.12)', fill:true, tension:0.3, pointRadius:3, pointBackgroundColor: MUSCLE, borderWidth:2.5 }] },
     options: baseLineOptions()
   });
 }
@@ -362,33 +357,32 @@ function renderMirror(){
       <div class="part-label">左腿</div>
       <div class="bar-track"><div class="bar-fill" style="width:${scale(seg.rightLeg)}%;background:${color};"></div><span class="bar-value" style="left:${scale(seg.rightLeg)}%">${seg.rightLeg}kg</span></div>
     </div>`;
-  const trunkWidth = Math.max(60, Math.min(280, (seg.trunk / (maxVal*3)) * 280));
+  const trunkWidth = Math.max(70, Math.min(280, (seg.trunk / (maxVal*3)) * 280));
   const trunkRow = `
     <div class="trunk-row">
       <div class="trunk-bar" style="width:${trunkWidth}px;background:${color};">軀幹 ${seg.trunk}kg</div>
     </div>`;
 
   document.getElementById('mirrorChart').innerHTML = armRow + trunkRow + legRow +
-    `<div style="text-align:center;font-size:11px;color:${INK_SOFT};margin-top:6px;font-family:'IBM Plex Mono',monospace;">${DATA.records[currentIndex].date}　左 / 右對稱比較</div>`;
+    `<div style="text-align:center;font-size:11px;color:${INK_SOFT};margin-top:8px;font-weight:600;">${rec.date}　左 / 右對稱比較</div>`;
 }
 
 let segHistoryChart = null;
 function renderSegHistory(){
   const labels = DATA.records.map(r => r.date);
   const parts = ['leftArm','rightArm','trunk','leftLeg','rightLeg'];
-  const palette = ['#C1622D','#D98A5A','#1E2A28','#4F7291','#7FA0B8'];
   const datasets = parts.map((p, i) => ({
     label: PART_LABELS[p],
     data: DATA.records.map(r => (segMode === 'lean' ? r.segments.lean[p] : r.segments.fat[p])),
-    borderColor: palette[i],
-    backgroundColor: palette[i],
-    tension:0.25,
+    borderColor: PART_COLORS[i],
+    backgroundColor: PART_COLORS[i],
+    tension:0.3,
     pointRadius:3,
-    borderWidth:2
+    borderWidth:2.5
   }));
 
   document.getElementById('segLegend').innerHTML = parts.map((p,i) => `
-    <span class="legend-item"><span class="swatch" style="background:${palette[i]}"></span>${PART_LABELS[p]}</span>
+    <span class="legend-item"><span class="swatch" style="background:${PART_COLORS[i]}"></span>${PART_LABELS[p]}</span>
   `).join('');
 
   if (segHistoryChart) segHistoryChart.destroy();
@@ -399,8 +393,8 @@ function renderSegHistory(){
       responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{ display:false } },
       scales:{
-        x:{ grid:{ display:false }, ticks:{ color:INK_SOFT, font:{ family:'IBM Plex Mono', size:10 } } },
-        y:{ grid:{ color:GRID }, ticks:{ color:INK_SOFT, font:{ family:'IBM Plex Mono', size:10 } } }
+        x:{ grid:{ display:false }, ticks:{ color:INK_SOFT, font:{ size:10 } } },
+        y:{ grid:{ color:GRID }, ticks:{ color:INK_SOFT, font:{ size:10 } } }
       }
     }
   });
